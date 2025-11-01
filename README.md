@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Integrity Navigator
 
-## Getting Started
+Integrity Navigator from **chandan_ai_labs** is a Next.js (App Router) experience that productizes our hallucination-detection research. It combines live signal simulation and Retrieval-Augmented Generation (RAG) chat backed by OpenRouter and the *Graph Signal Processing Framework for Hallucination Detection* paper.
 
-First, run the development server:
+### Key Features
+- Animated triple-monitor UI built with Tailwind CSS, Framer Motion, and Recharts
+- `/api/detect` keyword detector that returns logical/factual/semantic/substitution profiles with scores and rationale
+- `/api/chat` OpenRouter bridge that chunks `data/graphsignal.txt` and forwards top excerpts with the user question
+- Inline visualization of spectral metrics plus a signal history log, chat transcript, and technology overview tab for reviewers
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### Prerequisites
+- Node.js 18.17+ (Next.js 16 requirement)
+- npm (repo is configured with a lockfile)
+- OpenRouter account and API key for live chat completions
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Setup
+1. Install dependencies:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+	```bash
+	npm install
+	```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+2. Convert or update the source paper text if needed. The repository currently uses `data/graphsignal.txt`, generated via `pdftotext ../Downloads/graphsignal.pdf data/graphsignal.txt`. Re-run the conversion whenever the PDF changes.
 
-## Learn More
+3. Create `.env.local` with your OpenRouter credentials:
 
-To learn more about Next.js, take a look at the following resources:
+	```bash
+	OPENROUTER_API_KEY=sk-or-...
+	# Optional overrides
+OPENROUTER_MODEL=deepseek/deepseek-chat
+	OPENROUTER_SITE_URL=http://localhost:3000
+OPENROUTER_APP_TITLE=Integrity Navigator
+	```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Available Scripts
+- `npm run dev` — start the Next.js dev server at `http://localhost:3000`
+- `npm run lint` — run ESLint across the project (includes TypeScript type checks)
+- `npm run build` — create an optimized production build
+- `npm start` — serve the production build
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### API Endpoints
+- `POST /api/detect` — `{ text: string }` → `{ type, score, reason, keywords }`
+- `POST /api/chat` — `{ question: string }` → `{ answer, references[] }` (requires OpenRouter credentials)
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Troubleshooting
+- Missing `OPENROUTER_API_KEY` returns a `503` from `/api/chat`
+- If Recharts animations break type-checking, see the inline `@ts-expect-error` comment around the `shape` prop in `app/page.tsx`
+- Re-run `npm install` after updating Tailwind or Framer Motion versions to align PostCSS plugins
